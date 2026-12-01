@@ -327,6 +327,32 @@ html,body{min-height:100%;background:var(--bg);font-family:'Montserrat',sans-ser
         <button class="btn-add-item" onclick="adicionarItem('salada', '🥗', 'Nova salada')">＋ Adicionar opção</button>
       </div>
 
+      <!-- BEBIDAS -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon">🥤</div>
+          <h3>Bebidas & Sucos</h3>
+        </div>
+        <div class="fields-wrap" id="fields-bebida">
+          <div class="field-row">
+            <div class="input-wrap"><span class="field-label">1</span><input type="text" placeholder="Ex: Suco de acerola" autocomplete="off"></div>
+            <div class="price-inline"><span>R$</span><input type="text" inputmode="decimal" placeholder="0,00"></div>
+            <button class="btn-remove" onclick="removerItem(this)" title="Remover">×</button>
+          </div>
+          <div class="field-row">
+            <div class="input-wrap"><span class="field-label">2</span><input type="text" placeholder="Ex: Refrigerante lata" autocomplete="off"></div>
+            <div class="price-inline"><span>R$</span><input type="text" inputmode="decimal" placeholder="0,00"></div>
+            <button class="btn-remove" onclick="removerItem(this)" title="Remover">×</button>
+          </div>
+          <div class="field-row">
+            <div class="input-wrap"><span class="field-label">3</span><input type="text" placeholder="Ex: Água mineral" autocomplete="off"></div>
+            <div class="price-inline"><span>R$</span><input type="text" inputmode="decimal" placeholder="0,00"></div>
+            <button class="btn-remove" onclick="removerItem(this)" title="Remover">×</button>
+          </div>
+        </div>
+        <button class="btn-add-item" onclick="adicionarItem('bebida', '🥤', 'Nova bebida', true)">＋ Adicionar bebida</button>
+      </div>
+
 
 
     </div>
@@ -375,6 +401,10 @@ html,body{min-height:100%;background:var(--bg);font-family:'Montserrat',sans-ser
             <div class="cd-section">
               <div class="cd-section-title">🥗 Saladas</div>
               <div id="out-salada"></div>
+            </div>
+            <div class="cd-section" id="sec-bebida" style="display:none">
+              <div class="cd-section-title">🥤 Bebidas</div>
+              <div id="out-bebida"></div>
             </div>
           </div>
         </div>
@@ -535,11 +565,19 @@ function gerarPreview() {
     </div>
   `).join('');
 
-  // Preços tamanhos
-  ['prP','prM','prG','prGG'].forEach(id => {
-    const v = document.getElementById(id)?.value?.trim();
-    document.getElementById('o-' + id).textContent = v ? 'R$' + v : '—';
-  });
+  // Renderizar bebidas (preço opcional)
+  const bebidas = [...document.getElementById('fields-bebida').querySelectorAll('.field-row')].map(r => ({
+    nome: r.querySelector('.input-wrap input')?.value?.trim() || '',
+    preco: r.querySelector('.price-inline input')?.value?.trim() || ''
+  })).filter(b => b.nome);
+
+  document.getElementById('out-bebida').innerHTML = bebidas.map(b => `
+    <div class="cd-item-carne">
+      <span class="cd-item-carne-nome">${b.nome}</span>
+      ${b.preco ? `<span class="cd-item-carne-preco">R$${b.preco}</span>` : ''}
+    </div>
+  `).join('');
+  document.getElementById('sec-bebida').style.display = bebidas.length ? '' : 'none';
 
   irPara('preview');
 }
@@ -558,9 +596,10 @@ function coletarDados() {
     nome: r.querySelector('.input-wrap input')?.value?.trim() || '',
     preco: r.querySelector('.price-inline input')?.value?.trim() || ''
   }));
-  ['prP','prM','prG','prGG'].forEach(id => {
-    dados[id] = document.getElementById(id)?.value?.trim() || '';
-  });
+  dados.bebida = [...document.getElementById('fields-bebida').querySelectorAll('.field-row')].map(r => ({
+    nome: r.querySelector('.input-wrap input')?.value?.trim() || '',
+    preco: r.querySelector('.price-inline input')?.value?.trim() || ''
+  }));
   return dados;
 }
 
@@ -600,9 +639,20 @@ window.addEventListener('load', () => {
       });
     }
 
-    ['prP','prM','prG','prGG'].forEach(id => {
-      if (dados[id]) document.getElementById(id).value = dados[id];
-    });
+    if (dados.bebida) {
+      const wrapB = document.getElementById('fields-bebida');
+      dados.bebida.forEach((b, i) => {
+        let rowsB = wrapB.querySelectorAll('.field-row');
+        if (i >= rowsB.length) {
+          if (!b.nome) return;
+          adicionarItem('bebida', '🥤', 'Nova bebida', true);
+          rowsB = wrapB.querySelectorAll('.field-row');
+        }
+        rowsB[i].querySelector('.input-wrap input').value = b.nome || '';
+        rowsB[i].querySelector('.price-inline input').value = b.preco || '';
+      });
+    }
+
   } catch(e) {}
 });
 
